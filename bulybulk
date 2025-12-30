@@ -1,0 +1,616 @@
+function waitForElement(selector, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+        const el = document.querySelector(selector);
+        if (el) return resolve(el);
+        const observer = new MutationObserver(() => {
+            const found = document.querySelector(selector);
+            if (found) {
+                observer.disconnect();
+                resolve(found);
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        setTimeout(() => {
+            observer.disconnect();
+            reject(`Timeout waiting for ${selector}`);
+        }, timeout);
+    });
+}
+
+function meatNboneBulkBuy() {
+    //Getting single price of product
+    const priceEl = document.querySelector(".price-item.price-item--regular");
+    let valueOfSingleProduct = null;
+    if (priceEl) {
+        const text = priceEl.textContent.trim();
+        valueOfSingleProduct = parseFloat(text.replace(/[^0-9.]/g, ''));
+    }
+    console.log(valueOfSingleProduct, 'number shared');
+
+    const overallArray = [...document.querySelectorAll('.picky-qb-bundle__qb-offer-item')]
+        // Filter out "Single item" cards
+        .filter(item => {
+            const title = item.querySelector('.picky-qb-offer-item__title')?.innerText.trim() || '';
+            return !title.startsWith('Single item');
+        })
+        // Map the rest into objects
+        .map(item => {
+            const buyInBulkItem = item.querySelector('.picky-qb-offer-item__title')?.innerText.trim();
+            const savePercentage = item.querySelector('.picky-qb-offer-item__description')?.innerText.trim();
+            const mainPrice = item.querySelector('.picky-qb-offer-item__price')?.innerText.trim();
+            const comparePrice = item.querySelector('.picky-qb-offer-item__compare-at-price')?.innerText.trim();
+
+            return {
+                buyInBulkItem,
+                savePercentage,
+                mainPrice,
+                comparePrice
+            };
+        });
+
+    console.log(overallArray, 'buy in bulk columns');
+
+    UiRender(overallArray);
+
+    function UiRender(AQOArray) {
+        const renderingUIChild = AQOArray.map(item => {
+            return `
+                <div class="sub_child_custom_a" data-id="${item.buyInBulkItem}">
+                    <div class="sub_child_custom_b">
+                        <span class="native_target_qty">${item.buyInBulkItem.match(/\d+/)?.[0]}</span>
+                        <span class="native_discount">${item.buyInBulkItem.match(/\d+% Off/)?.[0]}</span>
+                        <span class="single_price_dsc">${(item.mainPrice.match(/[\d.]+/)[0]/item.buyInBulkItem.match(/\d+/)?.[0]).toFixed(2)}/PC</span>
+                    </div>
+                    <span class="save_xx"> ${item.savePercentage}</span>
+                </div>
+            `;
+        }).join('');
+
+        const parentUi =
+            `
+            <div class="parentElementDiv">
+                <div class="sol_charter">
+                    <div class="buy_in_bulk">BUY IN BULK & SAVE</div>
+                    <div class="child_class_sub_hts">
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.87695 7.875H8.62695V11.625M7.87695 11.625H9.37695M9.00195 6C9.00195 6.207 8.83395 6.375 8.62695 6.375C8.41995 6.375 8.25195 6.207 8.25195 6C8.25195 5.793 8.41995 5.625 8.62695 5.625C8.83395 5.625 9.00195 5.793 9.00195 6ZM8.62695 15.375C4.8987 15.375 1.87695 12.3532 1.87695 8.625C1.87695 4.89675 4.8987 1.875 8.62695 1.875C12.3552 1.875 15.377 4.89675 15.377 8.625C15.377 12.3532 12.3552 15.375 8.62695 15.375Z" stroke="#121212" stroke-opacity="0.6" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>How to store</span>
+                    </div>
+                </div>
+                <div class="sub_child_div" >
+                    ${renderingUIChild}
+                </div>
+            </div>
+        `
+
+        const cssCustomA =
+            `
+            <style>
+
+                .parentElementDiv {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 16.09px;
+                    margin-top: 35px;
+                    flex-direction: column;
+                }
+
+                .picky-qb-bundle__content{
+                    display: none;
+                }
+
+                .child_class_sub_hts{
+                    display: flex;
+                    align-items: center;
+                    gap: 3px;
+                    cursor: pointer;
+                }
+
+                .child_class_sub_hts svg{
+                    margin-top: -3px;
+                }
+
+                .sub_child_div{
+                    display: flex;
+                    flex-direction: row;
+                    gap: 12px;
+                }
+
+                .sol_charter{
+                    display: flex;
+                    justify-content: space-between;
+                }
+                    
+                .sub_child_custom_a{
+                    display: flex;
+                    flex-direction: column;
+                    flex: 1;
+                    align-items: center;
+                }
+
+                .sub_child_custom_a .save_xx{
+                    color: #238611;
+                    font-weight: 500;
+                    font-size: 14px;
+                }
+
+                .sub_child_custom_b {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    width: 100%;
+                    cursor: pointer;
+                    border: 1.34px solid #12121266;
+                    padding: 0.36px 21.46px;
+                    border-radius: 10.73px;
+                    position: relative;
+                }
+
+                .sub_child_custom_b.selected {
+                    border: 2.68px solid #DB1E1E;
+                }
+
+                .sub_class_recommended {
+                    position: absolute;
+                    top: -17px;
+                    background: red;
+                    font-size: 11.38px;
+                    color: #fff;
+                    text-transform: uppercase;
+                    padding: 3.27px;
+                    border-radius: 4.91px;
+                    font-weight: 700;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                }
+
+                .cta-container{
+                    display: flex;
+                    color: #fff;
+                    border: none;
+                    border-radius: 10.73px;
+                    background: #DB1E1E;
+                    width: 100%;
+                    justify-content: center;
+                    padding: 14px;
+                    text-transform: uppercase;
+                    font-weight: 500;
+                    cursor: pointer;
+                }
+
+                .cta-container:active {
+                    filter: brightness(1.2);
+                }
+
+                .cta-container:hover{
+                    filter: brightness(1.5);
+                }
+
+
+                .native_discount{
+                    color: #DB1E1E;
+                    font-weight: 500;
+                }
+
+                .native_target_qty{
+                    margin-top: 8px;
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: #121212;
+                }
+
+                .single_price_dsc {
+                    color: #121212BF;
+                    font-size: 14px;
+                    font-weight: 400;
+                }
+
+                .buy_in_bulk{
+                    font-weight: 700;
+                    color: #121212;
+                    font-size: 16px;
+                }
+
+                @media only screen and (max-width: 800px){
+                    .buy_in_bulk{
+                        font-size: 14px !important;
+                        font-weight: 700 !important;
+                        color: #121212 !important;
+                    }
+
+                    .sub_class_recommended{
+                        font-size: 9.38px !important;
+                    }
+
+                    .sub_child_div{
+                        justify-content: center !important;
+                        gap: 5px !important;
+                    }
+
+                    .sub_child_custom_b{
+                        padding: 0.36px 14.46px !important;
+                    }
+                }
+
+
+            </style>
+        `
+
+        const targetElementToWorkWith = document.querySelector('.cstm_qty_btn-qrap');
+
+        if (targetElementToWorkWith) {
+            targetElementToWorkWith.insertAdjacentHTML('afterend', parentUi);
+            targetElementToWorkWith.insertAdjacentHTML('afterend', cssCustomA);
+        }
+
+        // Preselect Logic - FIXED
+        function preselectRecommended() {
+            const allItems = document.querySelectorAll('.sub_child_custom_b');
+            if (allItems.length === 0) return;
+            
+            let targetIndex = 0; // Default to first item
+            
+            if (allItems.length >= 2) {
+                // If we have 2 or more items, select the second one (index 1)
+                targetIndex = 1;
+            }
+            
+            // Remove any existing "selected" classes
+            allItems.forEach(item => {
+                item.classList.remove('selected');
+                // Remove existing "Recommended" badge
+                const existingBadge = item.querySelector('.sub_class_recommended');
+                if (existingBadge) {
+                    existingBadge.remove();
+                }
+            });
+            
+            // Select the target
+            const target = allItems[targetIndex];
+            target.classList.add('selected');
+            
+            // Add "Recommended" badge
+            const uiSpan = `
+                <span class="sub_class_recommended">
+                    Recommended
+                </span>
+            `;
+            target.insertAdjacentHTML('afterbegin', uiSpan);
+            
+            // Get the data-id and simulate click
+            const dataId = target.parentElement.getAttribute('data-id');
+            console.log('Selected data-id:', dataId);
+            
+            // Update CTA
+            const qty = dataId.match(/\d+/)?.[0] || 1;
+            updateCTA(qty);
+            
+            // Simulate click on the corresponding Picky button
+            simulateClick(dataId);
+        }
+
+        // Function to simulate click on Picky button
+        function simulateClick(dataId) {
+            if (!dataId) return;
+            
+            const pickyButtons = [...document.querySelectorAll('.picky-qb-bundle__qb-offer-item')]
+                .filter(item => {
+                    const title = item.querySelector('.picky-qb-offer-item__title')?.innerText.trim() || '';
+                    return !title.startsWith('Single item');
+                });
+            
+            const clickedButton = pickyButtons.find(item => {
+                const buyInBulkItem = item.querySelector('.picky-qb-offer-item__title')?.innerText.trim();
+                return buyInBulkItem === dataId;
+            });
+            
+            if (clickedButton) {
+                console.log('Clicking Picky button for:', dataId);
+                clickedButton.click();
+            }
+        }
+
+        // Function to update CTA button
+        function updateCTA(qty) {
+            // Remove existing CTA
+            document.querySelectorAll('.cta-container').forEach(container => {
+                container.remove();
+            });
+            
+            // Add new CTA
+            const ctaHTML = `
+                <button class="cta-container">
+                    add ${qty} ${qty > 1 ? 'packs' : 'pack'} to cart
+                </button>
+            `;
+            
+            const parentElementA = document.querySelector('.parentElementDiv');
+            if (parentElementA) {
+                parentElementA.insertAdjacentHTML('afterend', ctaHTML);
+                
+                // Add click handler to new CTA
+                document.querySelector('.cta-container').addEventListener('click', () => {
+                    console.log('CTA clicked for quantity:', qty);
+                    const pickyBundleButton = document.querySelector('.picky-qb-bundle__button');
+                    if (pickyBundleButton) {
+                        pickyBundleButton.click();
+                    }
+                });
+            }
+        }
+
+        // Initialize with recommended selection
+        setTimeout(() => {
+            preselectRecommended();
+        }, 100);
+
+        // Event delegation for clicking on bulk options
+        document.querySelectorAll('.sub_child_custom_a').forEach(el => {
+            el.addEventListener('click', (event) => {
+                const dataId = event.currentTarget.getAttribute('data-id');
+                console.log('Clicked on:', dataId);
+                
+                // Remove all selected classes
+                document.querySelectorAll('.sub_child_custom_b.selected').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked item
+                const targetEl = event.currentTarget.querySelector('.sub_child_custom_b');
+                targetEl.classList.add('selected');
+                
+                // Get quantity and update CTA
+                const qty = dataId.match(/\d+/)?.[0] || 1;
+                updateCTA(qty);
+                
+                // Simulate click on Picky button
+                simulateClick(dataId);
+            });
+        });
+
+        // Handle add to cart button click to reset selection
+        document.addEventListener('click', (event) => {
+            if (event.target.closest('.product-form__submit')) {
+                console.log('Product form submitted, resetting selection');
+                setTimeout(() => {
+                    // Remove all selections
+                    document.querySelectorAll('.sub_child_custom_b').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    
+                    // Reset CTA to default (1 pack)
+                    updateCTA(1);
+                    
+                    // Re-select recommended after a short delay
+                    setTimeout(preselectRecommended, 100);
+                }, 1000);
+            }
+        });
+
+        // How to store popup
+        const clickHowToStore = document.querySelector('.child_class_sub_hts');
+        if (clickHowToStore) {
+            clickHowToStore.addEventListener('click', renderPopup);
+        }
+
+        function renderPopup() {
+            // Prevent multiple popups
+            if (document.querySelector('.popup-overlayb')) return;
+            
+            const popupHTML = `
+                <div class="popup-overlayb" id="popupOverlay">
+                    <div class="popup-boxb" id="popupBox">
+                        <div class="parent_sub_cross">
+                            <span>How to store</span>
+                            <svg class="closeButton" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15.7206 16.6409L11.29 21.0717C11.169 21.1925 11.017 21.2544 10.8338 21.2573C10.6509 21.26 10.4961 21.1982 10.3694 21.0717C10.2429 20.945 10.1797 20.7916 10.1797 20.6114C10.1797 20.4312 10.2429 20.2778 10.3694 20.1511L14.8002 15.7206L10.3694 11.29C10.2486 11.169 10.1867 11.017 10.1838 10.8338C10.1811 10.6509 10.2429 10.4961 10.3694 10.3694C10.4961 10.2429 10.6495 10.1797 10.8297 10.1797C11.0099 10.1797 11.1633 10.2429 11.29 10.3694L15.7206 14.8002L20.1511 10.3694C20.2721 10.2486 20.4241 10.1867 20.6073 10.1838C20.7902 10.1811 20.945 10.2429 21.0717 10.3694C21.1982 10.4961 21.2614 10.6495 21.2614 10.8297C21.2614 11.0099 21.1982 11.1633 21.0717 11.29L16.6409 15.7206L21.0717 20.1511C21.1925 20.2721 21.2544 20.4241 21.2573 20.6073C21.26 20.7902 21.1982 20.945 21.0717 21.0717C20.945 21.1982 20.7916 21.2614 20.6114 21.2614C20.4312 21.2614 20.2778 21.1982 20.1511 21.0717L15.7206 16.6409Z" fill="#313131"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <div class="sub_sub_child">
+                                <img src="https://i.ibb.co/LzqqLTtG/uponarrivalframe.png" alt="frame_one"/>
+                                <span>Upon arrival, store meat in your freezer at -18°C (0°F) or below.</span>
+                            </div>
+
+                            <div class="sub_sub_child">
+                                <img src="https://i.ibb.co/Kp103kMg/secondframeab.png" alt="frame-two"/>
+                                <span>For best results, thaw sealed packs in the refrigerator 24 hours before cooking.</span>
+                            </div>
+
+                            <div class="sub_sub_child">
+                                <img src="https://i.ibb.co/m5vq829W/flamecooker.png" alt="frame_three"/>
+                                <span>Once thawed, cook within 48 hours and do not refreeze.</span>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            `;
+            
+            const stylePopup =
+                `
+                <style id="popup_styles">
+                    .parent_logo_popup {
+                        display: flex;
+                        justify-content: space-between;
+                    }
+
+                    .sub_sub_child img {
+                        width: 44px;
+                        height: 44px;
+                    }
+
+                    .sub_sub_child {
+                        display: flex;
+                        gap: 14px;
+                        align-items: center;
+                        margin-top: 14px;
+                    }
+
+                    .sub_sub_child span {
+                        font-size: 13px;
+                        font-weight: 325;
+                        font-style: inherit;
+                        text-align: left;
+                        line-height: 116%;
+                        color: #000000bf;
+                    }
+
+                    .popup_content{
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .popup_sub_content{
+                        text-align: left;
+                        font-size: 22px;
+                        font-weight: 600;
+                        color: #004C6B;
+                        line-height: 100%;
+                        margin-top: 10px;
+                    }
+                    .popup_sub_content_two{
+                        font-size: 15px;
+                        text-align: left;
+                        font-weight: 400;
+                        line-height: 25.92px;
+                        color: #555555;
+                        margin-top: 10px;
+                    }
+                    .image_logo_popup{
+                        width: 182px;
+                        height: 59px;
+                    }
+                    .image_logo_popup_two{
+                        width: 111px;
+                        height: 59px;
+                    }
+                    .popup-overlayb {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: rgba(0,0,0,0.6);
+                        display: flex;
+                        align-items: center;
+                        justify-content: right;
+                        z-index: 9999;
+                        backdrop-filter: blur(5px); /* Adjust blur level as needed */
+                        /* margin-right: 10px; */
+                    }
+
+                    .popup-boxb {
+                        background: white;
+                        padding: 20px;
+                        padding-top: 10px;
+                        border-radius: 10px;
+                        margin-right: 200px;
+                        width: 350px;
+                        text-align: center;
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    }
+                        
+                    .popup-close {
+                        top: 10px;
+                        right: 12px;
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        cursor: pointer;
+                    }
+
+                    .parent_sub_cross {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        border-bottom: 1px solid #12121240;
+                    }
+
+                    .parent_sub_cross svg{
+                        cursor: pointer;
+                    }
+
+                    @media (max-width: 768px) {
+                        .popup-overlayb {
+                            justify-content: center !important;
+                        }
+                        .popup-boxb {
+                            margin-right: 0 !important;
+                        }
+                    }
+                    .popup_sub_button_learn_more {
+                        margin-top: 10px;
+                        font-weight: 600 !important;
+                        border-radius: 3.26px !important;
+                        border: none;
+                    }
+                    .popup_sub_button_close {
+                        background: transparent !important;
+                        color: black !important;
+                        margin-top: 10px;
+                        border: none;
+                    }
+                </style>
+            `
+            
+            document.body.insertAdjacentHTML('beforeend', popupHTML);
+            document.head.insertAdjacentHTML('beforeend', stylePopup);
+
+            document.querySelector('.popup-overlayb').addEventListener('click', (event) => {
+                if (event.target === event.currentTarget) {
+                    event.currentTarget.remove();
+                } else {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            });
+
+            document.querySelector('.closeButton').addEventListener('click', (event) => {
+                document.querySelector('.popup-overlayb').remove();
+            });
+        }
+    }
+}
+
+// Helper that waits for N matching elements (uses your waitForElement)
+function waitForElements(selector, minCount = 1, timeout = 7000) {
+    return new Promise((resolve, reject) => {
+        const found = document.querySelectorAll(selector);
+        if (found && found.length >= minCount) return resolve(Array.from(found));
+
+        const observer = new MutationObserver(() => {
+            const nodes = document.querySelectorAll(selector);
+            if (nodes && nodes.length >= minCount) {
+                observer.disconnect();
+                return resolve(Array.from(nodes));
+            }
+        });
+        observer.observe(document.documentElement || document.body, { childList: true, subtree: true });
+
+        setTimeout(() => {
+            observer.disconnect();
+            const nodesNow = document.querySelectorAll(selector);
+            if (nodesNow && nodesNow.length >= minCount) return resolve(Array.from(nodesNow));
+            reject(new Error(`Timeout waiting for ${minCount}x ${selector}`));
+        }, timeout);
+    });
+}
+
+// Wait for the widget root, then wait for at least one offer item, then run your function.
+waitForElement('.picky-shared-widget', 9000)
+    .then(() => waitForElements('.picky-qb-bundle__qb-offer-item, ._offer_13j6g_9', 1, 9000))
+    .then(() => {
+        setTimeout(() => {
+            meatNboneBulkBuy();
+        }, 200);
+    })
+    .catch((err) => {
+        console.warn('bulk buy init fallback:', err);
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', () => setTimeout(meatNboneBulkBuy, 300));
+        } else {
+            setTimeout(meatNboneBulkBuy, 600);
+        }
+    });
